@@ -1,7 +1,7 @@
 <h1 align="center">🏢 Employee Management System</h1>
 
 <p align="center">
-  A layered <b>ASP.NET Core</b> solution with a secured <b>REST API</b>, an <b>HR dashboard</b> and an <b>employee self-service portal</b>.
+  A layered <b>ASP.NET Core</b> solution with a secured <b>REST API</b>, an <b>HR portal</b> and an <b>employee self-service portal</b>.
 </p>
 
 <p align="center">
@@ -13,24 +13,46 @@
 
 ---
 
-## ✨ Features
+## 💡 The idea
 
-- 🔐 **JWT authentication** with two roles: **HR** and **Employee**
-- 👥 **Employee management** for HR: create, view, update, delete and search employees
-- 🙋 **Employee portal**: employees register, sign in and view their own profile
-- 🔒 **Role-based endpoints**: HR-only and Employee-only actions are protected on the API
-- 🌐 **MVC web apps** that talk to the API over HTTP (`HttpClient`) and keep the token in the session
-- 📄 **Swagger UI** for exploring and testing the API
+A company needs one place for the data of its employees. The HR team adds employees, updates their salary and department, searches for them and deletes them. The employee has a separate portal to create an account, sign in and see their own profile only.
+
+The first page asks the visitor which portal they want: **HR** or **Employee**. Both portals use the same REST API, and the API decides what each one is allowed to do.
+
+## 🔄 How a request works
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant W as MVC web app
+    participant A as REST API
+    participant D as SQL Server
+    U->>W: Sign in
+    W->>A: Login request
+    A->>D: Stored procedure
+    D-->>A: User and role
+    A-->>W: JWT token
+    W->>A: Next requests with the token
+    A->>A: Check the role
+    A-->>W: Data, or access denied
+```
+
+## 👥 Roles
+
+| Role | What they can do |
+|---|---|
+| 🧑‍💼 HR | Create, view, update, delete and search employees |
+| 🙋 Employee | Register, sign in and view their own profile |
 
 ## 🧱 Architecture
 
 ```mermaid
 flowchart LR
-    A[MVC Web App<br/>HR dashboard + Employee portal] -->|HTTP + JWT| B[HRSYS.API<br/>Controllers]
+    A[WEB-MCV<br/>HR and Employee portals] -->|HTTP + JWT| B[HRSYS.API<br/>Controllers]
     B --> C[HRSYS.Application<br/>Services]
     C --> D[HRSYS.Domain<br/>Entities, DTOs, Interfaces]
     C --> E[HRSYS.Infrastructure<br/>Repositories, SqlHelper]
-    E --> F[(SQL Server<br/>Stored Procedures)]
+    E --> F[(SQL Server<br/>Stored procedures)]
 ```
 
 | Project | Responsibility |
@@ -39,8 +61,7 @@ flowchart LR
 | `HRSYS.Application` | Business services (`EmployeeService`, `UserService`) |
 | `HRSYS.Infrastructure` | Data access with ADO.NET and SQL Server stored procedures |
 | `HRSYS.API` | REST API, JWT token generation, role-based authorization, Swagger |
-| `WEB-MCV` | MVC web app: HR employee management and the employee portal |
-| `HRSYS.WEB` | MVC web app: HR sign-in and dashboard |
+| `WEB-MCV` | MVC web app with the HR portal and the employee portal |
 
 ## 🔌 API endpoints
 
@@ -69,9 +90,9 @@ flowchart LR
 
 1. Clone the repository.
 2. Create the SQL Server database and its stored procedures.
-3. Update the connection string and JWT settings in `HRSYS/appsettings.json`.
-4. Set the API base URL in the MVC project's `appsettings.json`.
-5. Run **HRSYS.API** first, then the MVC web app. Swagger opens at `/swagger`.
+3. In `HRSYS/HRSYS/appsettings.json`, set the connection string and write your own JWT key.
+4. Set the API base URL in `HRSYS/WEB-MCV/appsettings.json`.
+5. Run **HRSYS.API** first, then **WEB-MCV**. Swagger opens at `/swagger`.
 
 ---
 
